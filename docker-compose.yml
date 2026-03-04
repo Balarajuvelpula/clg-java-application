@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: admission-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: admission_db
+      MYSQL_USER: admission_user
+      MYSQL_PASSWORD: admission_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - admission-network
+
+  app:
+    build: .
+    container_name: admission-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/admission_db?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: admission_user
+      SPRING_DATASOURCE_PASSWORD: admission_pass
+    depends_on:
+      - mysql
+    networks:
+      - admission-network
+
+volumes:
+  mysql-data:
+
+networks:
+  admission-network:
+    driver: bridge
